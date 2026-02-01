@@ -119,8 +119,8 @@
     NSURL* url = [NSURL URLWithString:uri];
 
     FSOptions *ijkOptions = [FSOptions optionsByDefault];
-    [ijkOptions setOptionIntValue:1 forKey:@"infbuf" ofCategory:kIJKFFOptionCategoryPlayer];
-    [ijkOptions setOptionIntValue:0 forKey:@"packet-buffering" ofCategory:kIJKFFOptionCategoryPlayer];
+    [ijkOptions setOptionIntValue:0 forKey:@"infbuf" ofCategory:kIJKFFOptionCategoryPlayer];
+    [ijkOptions setOptionIntValue:1 forKey:@"packet-buffering" ofCategory:kIJKFFOptionCategoryPlayer];
     if(headers) {
         NSMutableArray *headerArray = [[NSMutableArray alloc] init];
         for(id key in headers)
@@ -151,6 +151,8 @@
                                             },
                                     @"target": self.reactTag
                                     });
+        if(self.onIJKVideoBuffer)
+            self.onIJKVideoBuffer(@{ @"isBuffering": [NSNumber numberWithInt:true] });
     });
     [_player prepareToPlay];
 }
@@ -222,10 +224,12 @@
     FSPlayerLoadState loadState = _player.loadState;
     if ((loadState & FSPlayerLoadStatePlaythroughOK) != 0) {
         NSLog(@"loadStateDidChange: IJKMPMovieLoadStatePlaythroughOK: %d\n", (int)loadState);
+        if(self.onIJKVideoBuffer)
+            self.onIJKVideoBuffer(@{ @"isBuffering": [NSNumber numberWithInt:false] });
     } else if ((loadState & FSPlayerLoadStateStalled) != 0) {
         NSLog(@"loadStateDidChange: IJKMPMovieLoadStateStalled: %d\n", (int)loadState);
         if(self.onIJKVideoBuffer)
-            self.onIJKVideoBuffer(@{ @"target": self.reactTag });
+            self.onIJKVideoBuffer(@{ @"isBuffering": [NSNumber numberWithInt:true] });
     } else {
         NSLog(@"loadStateDidChange: ???: %d\n", (int)loadState);
     }
