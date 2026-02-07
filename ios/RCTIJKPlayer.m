@@ -6,6 +6,8 @@
 //#import <IJKMediaFrameworkWithSSL/IJKFFMoviePlayerController.h>
 #import <FSPlayer/FSPlayer.h>
 
+#import <AVFoundation/AVFoundation.h>
+
 @implementation RCTIJKPlayer
 {
     RCTEventDispatcher *_eventDispatcher;
@@ -72,6 +74,9 @@
         return;
     if(_player && _player.isPlaying)
         [_player pause];
+    
+//    _player.shouldShowHudView = NO;
+//    [[AVAudioSession sharedInstance] setActive:YES error:nil];
 }
 
 - (void)applicationWillEnterForeground:(NSNotification *)notification
@@ -135,7 +140,7 @@
     _player.scalingMode = FSScalingModeAspectFit;
     _player.shouldAutoplay = YES;
     
-    [_player setPauseInBackground:FALSE];
+    [_player setPauseInBackground:NO];
     self.autoresizesSubviews = YES;
     [self addSubview:_player.view];
     if(!_timeObserver)
