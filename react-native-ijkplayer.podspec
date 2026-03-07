@@ -27,4 +27,5 @@ Pod::Spec.new do |s|
   s.dependency 'React'
   # s.dependency 'IJKPlayerSDK'
   s.dependency 'FSPlayer'
+  s.dependency 'KTVHTTPCache'
 end

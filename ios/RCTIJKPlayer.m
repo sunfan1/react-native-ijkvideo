@@ -7,6 +7,7 @@
 #import <FSPlayer/FSPlayer.h>
 
 #import <AVFoundation/AVFoundation.h>
+#import <KTVHTTPCache/KTVHTTPCache.h>
 
 @implementation RCTIJKPlayer
 {
@@ -72,11 +73,11 @@
 {
     if (_paused)
         return;
-    if(_player && _player.isPlaying)
-        [_player pause];
-    
-//    _player.shouldShowHudView = NO;
-//    [[AVAudioSession sharedInstance] setActive:YES error:nil];
+//    if(_player && _player.isPlaying)
+//        [_player pause];
+//    
+    _player.shouldShowHudView = NO;
+    [[AVAudioSession sharedInstance] setActive:YES error:nil];
 }
 
 - (void)applicationWillEnterForeground:(NSNotification *)notification
@@ -114,14 +115,27 @@
 
 -(void)setSrc:(NSDictionary *)source
 {
+    // 1. 启动缓存服务器（全局只需启动一次）
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        [KTVHTTPCache proxyStart:nil];
+        // 可选：设置缓存上限，例如 1GB
+        [KTVHTTPCache cacheSetMaxCacheLength:1024 * 1024 * 1024 * 100l];
+    });
+    
+    NSString* uri = [source objectForKey:@"uri"];
+
+    // 2. 将原始 URL 转换为缓存代理 URL
+    NSURL *originalURL = [NSURL URLWithString:uri];
+    NSURL *url = [KTVHTTPCache proxyURLWithOriginalURL:originalURL];
+    
     if(_player)
         [_player shutdown];
     _started = NO;
 
     NSDictionary* headers = [source objectForKey:@"headers"];
-    NSString* uri = [source objectForKey:@"uri"];
     NSString* userAgent = [source objectForKey:@"userAgent"];
-    NSURL* url = [NSURL URLWithString:uri];
+//    NSURL* url = [NSURL URLWithString:uri];
 
     FSOptions *ijkOptions = [FSOptions optionsByDefault];
     [ijkOptions setOptionIntValue:0 forKey:@"infbuf" ofCategory:kIJKFFOptionCategoryPlayer];
