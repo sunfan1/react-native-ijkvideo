@@ -21,8 +21,8 @@ export default class IJKPlayer extends Component {
   }
 
   seek = (time,pauseAfterSeek) => {
-    IJKPlayerModule.seek(time,pauseAfterSeek);
-    //this.setNativeProps({ seek: time, pauseAfterSeek: pauseAfterSeek });
+    // IJKPlayerModule.seek(time,pauseAfterSeek);
+    this.setNativeProps({ seek: time, pauseAfterSeek: pauseAfterSeek });
   };
 
   setVolume = (volume) => {
