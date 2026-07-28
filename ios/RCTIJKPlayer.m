@@ -140,6 +140,14 @@
     FSOptions *ijkOptions = [FSOptions optionsByDefault];
     [ijkOptions setOptionIntValue:0 forKey:@"infbuf" ofCategory:kIJKFFOptionCategoryPlayer];
     [ijkOptions setOptionIntValue:1 forKey:@"packet-buffering" ofCategory:kIJKFFOptionCategoryPlayer];
+    
+    // 精准 seek（解决跳不准）
+    [ijkOptions setOptionIntValue:1 forKey:@"enable-accurate-seek" ofCategory:kIJKFFOptionCategoryPlayer];
+    // 不丢帧，seek 更准
+    [ijkOptions setOptionIntValue:0 forKey:@"framedrop" ofCategory:kIJKFFOptionCategoryPlayer];
+//    // 关闭预读太大，提升响应速度
+//    [ijkOptions setOptionIntValue:1024*1024 forKey:@"max-buffer-size" ofCategory:kIJKFFOptionCategoryPlayer];
+    
     if(headers) {
         NSMutableArray *headerArray = [[NSMutableArray alloc] init];
         for(id key in headers)
